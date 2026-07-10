@@ -16,6 +16,7 @@ import type { Locale, TranslationKey } from '../../i18n/types';
 import { AgentSkillSettings } from '../../shared/settings/AgentSkillSettings';
 import { renderEnvironmentSettingsSection } from '../../shared/settings/EnvironmentSettingsSection';
 import { formatContextLimit, parseContextLimit, parseEnvironmentVariables } from '../../utils/env';
+import { DEFAULT_HITL_NOTIFICATION_SOUND_PATH } from '../../utils/hitlNotificationSound';
 import type { FeatureHost } from '../FeatureHost';
 import { AgentSkillManagementCoordinator } from './AgentSkillManagementCoordinator';
 import { buildNavMappingText, parseNavMappings } from './keyboardNavigation';
@@ -365,6 +366,58 @@ export class ClaudianSettingTab extends PluginSettingTab {
             });
           })
       );
+
+    // --- Human-in-the-loop alerts ---
+
+    new Setting(container).setName(t('settings.hitlAlerts')).setHeading();
+
+    new Setting(container)
+      .setName(t('settings.hitlSound.name'))
+      .setDesc(t('settings.hitlSound.desc'))
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.hitlNotificationSoundEnabled ?? false)
+          .onChange(async (value) => {
+            this.plugin.settings.hitlNotificationSoundEnabled = value;
+            await this.plugin.saveSettings();
+          })
+      );
+
+    new Setting(container)
+      .setName(t('settings.hitlSoundVolume.name'))
+      .setDesc(t('settings.hitlSoundVolume.desc'))
+      .addSlider((slider) => {
+        const currentVolume = Math.round(
+          Math.max(0, Math.min(1, this.plugin.settings.hitlNotificationSoundVolume ?? 0.5)) * 100,
+        );
+        slider
+          .setLimits(0, 100, 5)
+          .setValue(currentVolume)
+          .setDynamicTooltip()
+          .onChange(async (value) => {
+            this.plugin.settings.hitlNotificationSoundVolume = value / 100;
+            await this.plugin.saveSettings();
+          });
+      });
+
+    new Setting(container)
+      .setName(t('settings.hitlSoundPath.name'))
+      .setDesc(t('settings.hitlSoundPath.desc'))
+      .addText((text) => {
+        text
+          .setPlaceholder(DEFAULT_HITL_NOTIFICATION_SOUND_PATH)
+          .setValue(this.plugin.settings.hitlNotificationSoundPath ?? DEFAULT_HITL_NOTIFICATION_SOUND_PATH)
+          .onChange(async (value) => {
+            this.plugin.settings.hitlNotificationSoundPath = value.trim();
+            await this.plugin.saveSettings();
+          });
+        text.inputEl.addClass('claudian-settings-cli-path-input');
+      })
+      .addButton((button) => {
+        button.setButtonText(t('settings.hitlSoundTest')).onClick(() => {
+          void this.plugin.playHitlNotificationSound(true);
+        });
+      });
 
     // --- Conversations ---
 

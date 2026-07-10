@@ -133,6 +133,7 @@ function createMockDeps(overrides: Partial<InputControllerDeps> = {}): InputCont
         await mutation(pluginSettings);
         await saveSettings();
       }),
+      playHitlNotificationSound: jest.fn().mockResolvedValue(undefined),
       settings: pluginSettings,
       mcpManager: {
         extractMentions: jest.fn().mockReturnValue(new Set()),
