@@ -5,6 +5,7 @@ import type { ProviderHost } from '../core/providers/ProviderHost';
 import type { AppTabManagerState, ProviderId } from '../core/providers/types';
 import type { ChatRuntime } from '../core/runtime/ChatRuntime';
 import type { ClaudianSettings, Conversation, ConversationMeta } from '../core/types';
+import type { HitlSoundPlayResult } from '../utils/hitlNotificationSound';
 import type { TabData, TabId, TabManagerViewHost } from './chat/tabs/types';
 
 export interface FeatureTabManagerHost {
@@ -38,6 +39,7 @@ export interface FeatureHost {
   getActiveEnvironmentVariables(providerId?: ProviderId): string;
   getAgentSkillResourceGeneration(): number;
   notifyAgentSkillsChanged(): Promise<void>;
+  playHitlNotificationSound(force?: boolean): Promise<HitlSoundPlayResult>;
 
   createConversation(options?: {
     providerId?: ProviderId;

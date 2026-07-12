@@ -378,8 +378,9 @@ export class ClaudianSettingTab extends PluginSettingTab {
         toggle
           .setValue(this.plugin.settings.hitlNotificationSoundEnabled ?? false)
           .onChange(async (value) => {
-            this.plugin.settings.hitlNotificationSoundEnabled = value;
-            await this.plugin.saveSettings();
+            await this.plugin.mutateSettings((settings) => {
+              settings.hitlNotificationSoundEnabled = value;
+            });
           })
       );
 
@@ -395,8 +396,9 @@ export class ClaudianSettingTab extends PluginSettingTab {
           .setValue(currentVolume)
           .setDynamicTooltip()
           .onChange(async (value) => {
-            this.plugin.settings.hitlNotificationSoundVolume = value / 100;
-            await this.plugin.saveSettings();
+            await this.plugin.mutateSettings((settings) => {
+              settings.hitlNotificationSoundVolume = value / 100;
+            });
           });
       });
 
@@ -408,8 +410,9 @@ export class ClaudianSettingTab extends PluginSettingTab {
           .setPlaceholder(DEFAULT_HITL_NOTIFICATION_SOUND_PATH)
           .setValue(this.plugin.settings.hitlNotificationSoundPath ?? DEFAULT_HITL_NOTIFICATION_SOUND_PATH)
           .onChange(async (value) => {
-            this.plugin.settings.hitlNotificationSoundPath = value.trim();
-            await this.plugin.saveSettings();
+            await this.plugin.mutateSettings((settings) => {
+              settings.hitlNotificationSoundPath = value.trim();
+            });
           });
         text.inputEl.addClass('claudian-settings-cli-path-input');
       })
