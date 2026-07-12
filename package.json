@@ -12,6 +12,8 @@
     "dev": "npm run build:css && node esbuild.config.mjs",
     "build": "node scripts/build.mjs production",
     "check:performance": "node scripts/check-startup-performance.mjs",
+    "deploy": "node scripts/deploy-to-vault.mjs",
+    "ship": "npm run build && npm run deploy",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"{src,tests}/**/*.ts\"",
     "lint:fix": "npm run lint -- --fix",
