@@ -24,6 +24,11 @@ The patch stack on `deploy` is intentionally tiny so rebases stay trivial:
   deploy script; stays local forever, never upstreamed)
 - `chore(local): model listing script and refresh runbook` (`npm run models` +
   the model refresh section below; local forever)
+- `fix(claude): send full id for fable tier` (bundled Agent SDK resolves
+  haiku/sonnet/opus aliases but not `fable`, so the built-in Fable button sent a
+  bare `fable` that 404'd; expands it to `claude-fable-5` at the outbound query
+  boundary). Candidate to upstream, or to drop once the bundled SDK learns the
+  alias.
 
 When an upstream PR of ours merges, drop the corresponding commit on the next
 rebase.
@@ -89,6 +94,17 @@ The refresh loop:
    override once the CLI alias catches up. Always pin with the **full API ID**
    (`claude-opus-5`), never an invented short alias; only the CLI's built-in
    tier aliases resolve (the 2026-07-08 `fable` model_not_found lesson).
+
+   **Gotcha (learned 2026-07-28):** tier aliases only work if the *bundled*
+   Agent SDK knows them, and it lags the standalone CLI. `haiku`/`sonnet`/`opus`
+   resolve; `fable` did not, so the built-in Fable button 404'd even though
+   `claude -p --model fable` worked at the CLI. Two tells that you're looking at
+   this class of bug: (a) `npm run models` lists the model and a bare
+   `claude -p --model <alias>` resolves it, but (b) the plugin still errors. The
+   fix is to send the **full ID** for that tier (see the `fix(claude): send full
+   id for fable tier` patch), not to chase env vars. General rule, reaffirmed:
+   full IDs bypass alias resolution and always work; aliases are only as current
+   as the bundled SDK.
 
 4. **If a genuinely new model family appears** (a fifth tier), first check
    whether upstream already added it (`git fetch upstream`, then diff

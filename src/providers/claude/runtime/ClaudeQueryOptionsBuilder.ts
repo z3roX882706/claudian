@@ -28,6 +28,24 @@ import {
   UNSUPPORTED_SDK_TOOLS,
 } from './types';
 
+/**
+ * Local fork patch. The bundled Agent SDK resolves the built-in tier aliases
+ * `haiku` / `sonnet` / `opus`, but not the newer `fable` alias, so a bare
+ * `fable` reaches the API unresolved and fails with model_not_found. Expanding
+ * it to the concrete model id fixes selection, because full IDs bypass alias
+ * resolution and go straight to the API. Tier metadata (effort, context window,
+ * thinking) is unaffected: those read the original runtime id, and
+ * normalizeLegacyClaudeModelAlias maps `claude-fable-5` back to the fable tier.
+ * Drop this once the bundled SDK learns the alias. See MAINTAINING.md.
+ */
+const ENGINE_UNRESOLVABLE_TIER_ALIASES: Record<string, string> = {
+  fable: 'claude-fable-5',
+};
+
+function toClaudeEngineModelId(runtimeModel: string): string {
+  return ENGINE_UNRESOLVABLE_TIER_ALIASES[runtimeModel] ?? runtimeModel;
+}
+
 export interface QueryOptionsContext {
   vaultPath: string;
   cliPath: string;
@@ -275,7 +293,7 @@ export class QueryOptionsBuilder {
     const options: Options = {
       cwd: ctx.vaultPath,
       systemPrompt: buildSystemPrompt(systemPromptSettings),
-      model,
+      model: toClaudeEngineModelId(model),
       abortController,
       pathToClaudeCodeExecutable: ctx.cliPath,
       settingSources: resolveClaudeSettingSources(claudeSettings.loadUserSettings),
